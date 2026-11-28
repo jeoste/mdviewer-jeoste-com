@@ -87,6 +87,18 @@ value: : :
 La suite du Document reste lisible.
 `
 
+// Figures without a dash in their name, and a misspelt one.
+const undashed = `# Rappel
+
+::callout
+Penser à sauvegarder.
+::
+
+::calout
+Faute de frappe.
+::
+`
+
 async function paste(page: Page, text: string) {
   await page.evaluate(async (value) => {
     await navigator.clipboard.writeText(value)
@@ -166,5 +178,18 @@ test("les Figures suivent le thème sombre sans changer les couleurs du texte", 
   await expect(page.locator("body")).toHaveCSS("color", "rgb(237, 237, 237)")
   await expect(page.getByRole("heading", { name: "Migration de l'API Commandes" })).toHaveCSS("color", "rgb(237, 237, 237)")
   await expect.poll(muted).not.toBe(light)
+  origin.expectNone()
+})
+
+test("une Figure sans tiret est rendue et une Figure mal orthographiée est signalée", async ({ page }) => {
+  const origin = await visit(page)
+  await paste(page, undashed)
+
+  await expect(page.getByText("Penser à sauvegarder.")).toBeVisible()
+  const unknown = page.getByText("Figure non reconnue").locator("..")
+  await expect(unknown).toHaveCount(1)
+  await expect(unknown).toContainText("calout")
+  await expect(page.locator("calout")).toHaveCount(0)
+  await expect(page.locator("callout")).toHaveCount(0)
   origin.expectNone()
 })

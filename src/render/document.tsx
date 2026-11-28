@@ -9,7 +9,8 @@ import taskList from "comark/plugins/task-list"
 import toc from "comark/plugins/toc"
 import type { ReactNode } from "react"
 import { Quote } from "./alert"
-import { figures, hasFigure, loadFigures } from "./figures"
+import { allowlist, hasFigure } from "./allowlist"
+import { figures, loadFigures } from "./figures"
 import { highlightCode } from "./highlight"
 import { lazyBlocks } from "./lazy-blocks"
 import "./prose.css"
@@ -27,9 +28,10 @@ const plugins = [
   mermaid(),
   // After components(): it wraps components()' YAML rule.
   figures(),
-  security({
-    blockedTags: ["script", "style", "iframe", "object", "embed", "form"],
-  }),
+  // Only allowlisted elements and attributes reach the page (ADR 0001, 0002).
+  allowlist(),
+  // Still rejects javascript: and on* in Figure data and in the frontmatter.
+  security(),
 ]
 
 export type OpenedDocument = {
@@ -64,7 +66,6 @@ export async function openDocument(source: string): Promise<OpenedDocument> {
           value={parsed}
           // Figures first: the safe a/img overrides always win.
           components={figureRenderer ? { ...figureRenderer.components, ...documentComponents } : documentComponents}
-          transformNode={figureRenderer?.transformNode}
         />
       </RemoteImages>
     ),

@@ -1,7 +1,5 @@
 import { graphComponents } from "@/registry/default/graph-comark/graph-comark"
-import type { NodeTransform } from "comark"
 import type { ComponentType } from "react"
-import { INVALID_YAML } from "./figures"
 import "./figures.css"
 
 // Children are React elements (circular): show only the primitive attributes.
@@ -20,9 +18,3 @@ export const components: Record<string, ComponentType<Record<string, unknown>>> 
   ...graphComponents,
   "unknown-figure": UnknownFigure,
 }
-
-// Not componentsManifest: Comark calls it for every unmapped tag (h2, p...).
-export const transformNode: NodeTransform = ({ tag, props }) =>
-  tag.includes("-") && (!(tag in components) || props.erreur === INVALID_YAML)
-    ? { tag: "unknown-figure", props: { ...props, name: tag } }
-    : undefined
