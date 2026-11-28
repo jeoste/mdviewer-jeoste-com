@@ -4,6 +4,8 @@ Lecteur de markdown qui tourne dans le navigateur. Un Document collé avec ⌘V 
 
 L'interface est en français. Le texte est en Geist, le code en Geist Mono, dans une colonne d'environ 70 caractères. La barre montre le nom du Document (son premier titre, ou « Sans titre ») et une durée de lecture.
 
+Les formules (KaTeX) et les diagrammes `mermaid` sont rendus ; leur code ne se charge que si le Document en contient.
+
 Le HTML brut, les balises `<script>` et le JSX d'un Document s'affichent comme du texte. Ils ne s'exécutent pas.
 
 Un lien `javascript:` reste du texte. Un lien externe s'ouvre dans un nouvel onglet, sans transmettre l'adresse de mdviewer. Une Image distante (`http(s)`) est remplacée par un encadré « Image distante bloquée » jusqu'au clic sur « Charger les images » ; les images `data:` s'affichent directement.

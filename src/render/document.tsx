@@ -2,12 +2,15 @@ import { MarkdownDocument } from "@comark/react"
 import { parseMarkdown, type MarkdownDocument as ParsedDocument, type Node } from "comark"
 import alert from "comark/plugins/alert"
 import components from "comark/plugins/components"
+import math from "comark/plugins/math"
+import mermaid from "comark/plugins/mermaid"
 import security from "comark/plugins/security"
 import taskList from "comark/plugins/task-list"
 import toc from "comark/plugins/toc"
 import type { ReactNode } from "react"
 import { Quote } from "./alert"
 import { highlightCode } from "./highlight"
+import { lazyBlocks } from "./lazy-blocks"
 import "./prose.css"
 import { RemoteImages, safeComponents } from "./safe"
 
@@ -19,6 +22,8 @@ const plugins = [
   taskList(),
   // Alerts need the inline [span] syntax of components() to read their [!NOTE] marker.
   components(),
+  math(),
+  mermaid(),
   security({
     blockedTags: ["script", "style", "iframe", "object", "embed", "form"],
   }),
@@ -36,8 +41,8 @@ export type TocLink = { id: string; text: string; depth: number; children?: TocL
 
 const flatToc = (links: TocLink[]): TocLink[] => links.flatMap((link) => [link, ...flatToc(link.children ?? [])])
 
-// One map for every renderer override: safe links and images, alerts.
-const documentComponents = { ...safeComponents, blockquote: Quote }
+// One map for every renderer override: safe links and images, alerts, lazy maths and diagrams.
+const documentComponents = { ...safeComponents, blockquote: Quote, ...lazyBlocks }
 
 let openedCount = 0
 
