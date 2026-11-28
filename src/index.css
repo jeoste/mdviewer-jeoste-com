@@ -1,0 +1,160 @@
+body {
+  margin: 0;
+  background: #fff;
+  color: #171717;
+  font-family: "Geist Variable", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.home {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  max-width: 40rem;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+}
+
+.home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#e5e5e5 1px, transparent 1px),
+    linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.eyebrow,
+.brand {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #737373;
+}
+
+.home h1 {
+  margin: 0.75rem 0 0;
+  font-size: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.lede,
+.hint {
+  max-width: 28rem;
+  color: #737373;
+  line-height: 1.6;
+}
+
+.lede {
+  margin: 1rem 0 0;
+}
+
+.hint {
+  margin: 2.5rem 0 0;
+}
+
+kbd {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 0.25rem;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #e5e5e5;
+  background: rgb(255 255 255 / 80%);
+  backdrop-filter: blur(16px);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+}
+
+.brand {
+  letter-spacing: 0;
+  text-transform: none;
+  flex: none;
+}
+
+.doc-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-time {
+  flex: none;
+  color: #737373;
+  font-size: 0.75rem;
+}
+
+article {
+  max-width: 70ch;
+  margin: 3.5rem auto 5rem;
+  padding: 0 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+article h1,
+article h2,
+article h3 {
+  margin: 1.6em 0 0.4em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+article h1 {
+  margin-top: 0;
+  font-size: 2.25rem;
+  letter-spacing: -0.045em;
+}
+
+article p,
+article ul,
+article ol {
+  margin: 0 0 1rem;
+}
+
+article ul,
+article ol {
+  padding-left: 1.25rem;
+}
+
+article code {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background: #f4f4f5;
+}
+
+article pre code {
+  display: block;
+  padding: 1rem;
+  overflow-x: auto;
+}
