@@ -1,7 +1,7 @@
 body {
   margin: 0;
-  background: #fff;
-  color: #171717;
+  background: var(--background);
+  color: var(--foreground);
   font-family: "Geist Variable", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -24,8 +24,8 @@ body {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(#e5e5e5 1px, transparent 1px),
-    linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
   opacity: 0.7;
@@ -38,7 +38,7 @@ body {
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #737373;
+  color: var(--muted-foreground);
 }
 
 .home h1 {
@@ -52,7 +52,7 @@ body {
 .lede,
 .hint {
   max-width: 28rem;
-  color: #737373;
+  color: var(--muted-foreground);
   line-height: 1.6;
 }
 
@@ -71,9 +71,9 @@ body {
   gap: 0.75rem;
   margin-top: 2.5rem;
   padding: 3.5rem 1.5rem;
-  border: 1px dashed #e5e5e5;
+  border: 1px dashed var(--border);
   border-radius: 1rem;
-  background: rgb(255 255 255 / 60%);
+  background: color-mix(in srgb, var(--background) 60%, transparent);
   text-align: center;
   transition:
     border-color 0.3s,
@@ -83,8 +83,8 @@ body {
 
 .drop.over {
   transform: scale(1.01);
-  border-color: #171717;
-  background: #f4f4f5;
+  border-color: var(--foreground);
+  background: var(--muted);
 }
 
 .drop-title {
@@ -107,7 +107,7 @@ kbd {
   font-family: "Geist Mono Variable", ui-monospace, monospace;
   font-size: 0.75rem;
   padding: 0.1rem 0.35rem;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--border);
   border-radius: 0.25rem;
 }
 
@@ -115,8 +115,8 @@ header {
   position: sticky;
   top: 0;
   z-index: 1;
-  border-bottom: 1px solid #e5e5e5;
-  background: rgb(255 255 255 / 80%);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 80%, transparent);
   backdrop-filter: blur(16px);
 }
 
@@ -146,7 +146,7 @@ header {
 
 .reading-time {
   flex: none;
-  color: #737373;
+  color: var(--muted-foreground);
   font-size: 0.75rem;
 }
 
@@ -189,11 +189,38 @@ article code {
   font-size: 0.9em;
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
-  background: #f4f4f5;
+  background: var(--muted);
 }
 
 article pre code {
   display: block;
   padding: 1rem;
   overflow-x: auto;
+}
+
+article img {
+  max-width: 100%;
+}
+
+.remote-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.remote-image button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
 }

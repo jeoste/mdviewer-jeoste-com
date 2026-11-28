@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { Toc } from "./reader/Toc"
 import { openDocument, type OpenedDocument } from "./render/document"
-
-function isTypingField(target: EventTarget | null) {
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
-  )
-}
+import { isTypingField, SourceButton, SourceText, ThemeButton, useSourceView, useTheme } from "./reader-view"
 
 type Draft = { text: string; name: string | null }
 
@@ -34,6 +27,8 @@ export function App() {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const readGeneration = useRef(0)
+  const { source, toggleSource } = useSourceView(opened !== null)
+  const { dark, toggleTheme } = useTheme()
 
   function publish(text: string, name: string | null) {
     setDraft({ text, name })
@@ -152,9 +147,16 @@ export function App() {
               <span className="brand">mdviewer /</span>
               <span className="doc-name">{opened.title}</span>
               <span className="reading-time">· {opened.minutes} min</span>
+              <div className="bar-actions">
+                <SourceButton source={source} onToggle={toggleSource} />
+                <ThemeButton dark={dark} onToggle={toggleTheme} />
+              </div>
             </div>
           </header>
-          <article>{opened.body}</article>
+          <div className="reader">
+            <article>{source ? <SourceText text={opened.source} /> : opened.body}</article>
+            {!source && <Toc links={opened.toc} />}
+          </div>
         </>
       )}
     </>
