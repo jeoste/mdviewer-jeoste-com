@@ -1,7 +1,7 @@
 // PROTOTYPE (branch prototype/design): shared rendering pipeline for the three design variants.
 // Throwaway: the real module gets rewritten with tests when the winner is folded in.
 import { useEffect, useState, type ComponentProps, type ComponentType } from "react"
-import { parseMarkdown, type MarkdownDocument as Doc } from "comark"
+import { parseMarkdown, type MarkdownDocument as Doc, type NodeTransform } from "comark"
 import { MarkdownDocument } from "@comark/react"
 import alert from "@comark/react/plugins/alert"
 import attributes from "@comark/react/plugins/attributes"
@@ -34,12 +34,14 @@ const plugins = [
   security({ blockedTags: ["script", "style", "iframe", "object", "embed", "form"] }),
 ]
 
+export const parse = (source: string) => parseMarkdown(source, { registerDefaultPlugins: false, plugins })
+
 export function useParsed(source: string) {
   const [doc, setDoc] = useState<Doc | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let live = true
-    parseMarkdown(source, { registerDefaultPlugins: false, plugins })
+    parse(source)
       .then((d) => live && setDoc(d))
       .catch((e) => live && setError(String(e)))
     return () => {
@@ -89,15 +91,23 @@ function Quote({ as, children, __node, ...rest }: Record<string, any>) {
   )
 }
 
-function UnknownFigure({ __node, ...rest }: Record<string, unknown>) {
+// Props hold React children (circular), so only show the primitive attributes.
+function UnknownFigure({ __node, children, ...rest }: Record<string, unknown>) {
   void __node
+  void children
+  const attrs = Object.entries(rest).filter(([, v]) => ["string", "number", "boolean"].includes(typeof v))
   return (
     <div className="unknown-figure">
       <strong>Figure non reconnue</strong>
-      <code>{JSON.stringify(rest)}</code>
+      <code>{attrs.map(([k, v]) => `${k}: ${v}`).join(" · ")}</code>
     </div>
   )
 }
+
+// A dashed tag (`::graph-foo`) that no allowed component handles becomes a visible "unknown figure".
+const KNOWN = new Set([...Object.keys(graphComponents), "math", "mermaid"])
+const flagUnknown: NodeTransform = ({ tag, props }) =>
+  tag.includes("-") && !KNOWN.has(tag) ? { tag: "unknown-figure", props: { ...props, name: tag } } : undefined
 
 export function Rendered({
   doc,
@@ -116,13 +126,14 @@ export function Rendered({
     mermaid: Mermaid,
     a: SafeLink,
     blockquote: Quote,
+    "unknown-figure": UnknownFigure,
     img: makeImage(allowRemote, onAskImages),
   }
   return (
     <MarkdownDocument
       value={doc}
       components={map}
-      componentsManifest={async () => ({ default: UnknownFigure })}
+      transformNode={flagUnknown}
       className={className}
     />
   )
