@@ -2,6 +2,7 @@ import { MarkdownDocument } from "@comark/react"
 import { parseMarkdown, type MarkdownDocument as ParsedDocument, type Node } from "comark"
 import security from "comark/plugins/security"
 import type { ReactNode } from "react"
+import { RemoteImages, safeComponents } from "./safe"
 
 // Pas de plugin HTML : le HTML brut et le JSX restent du texte (ADR 0001).
 const plugins = [
@@ -16,12 +17,19 @@ export type OpenedDocument = {
   body: ReactNode
 }
 
+let openedCount = 0
+
 export async function openDocument(source: string): Promise<OpenedDocument> {
   const parsed = await parseMarkdown(source, { registerDefaultPlugins: false, plugins })
   return {
     title: documentTitle(parsed),
     minutes: readingMinutes(source),
-    body: <MarkdownDocument value={parsed} />,
+    // A fresh key per Document blocks its Images distantes again.
+    body: (
+      <RemoteImages key={++openedCount}>
+        <MarkdownDocument value={parsed} components={safeComponents} />
+      </RemoteImages>
+    ),
   }
 }
 
