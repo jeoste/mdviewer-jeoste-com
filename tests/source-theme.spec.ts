@@ -84,8 +84,34 @@ for (const [scheme, theme] of [
       await expect(page.locator("body")).toHaveCSS("background-color", theme.page)
       origin.expectNone()
     })
+
+    test("le premier affichage suit le système avant même le JavaScript", async ({ page }) => {
+      // Without the app's code, only the CSS can pick the colours: no white flash in dark mode.
+      await page.route(/\.js$/, (route) => route.abort())
+      await page.goto("/")
+      await expect(page.locator("body")).toHaveCSS("background-color", theme.page)
+    })
   })
 }
+
+test("le thème suit un changement du système tant que le lecteur ne l'a pas basculé", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  const origin = await open(page)
+  await expectTheme(page, LIGHT)
+
+  await page.emulateMedia({ colorScheme: "dark" })
+  await expectTheme(page, DARK)
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await page.emulateMedia({ colorScheme: "light" })
+  await expectTheme(page, LIGHT)
+
+  await page.getByRole("button", { name: "Passer en thème sombre" }).click()
+  await expectTheme(page, DARK)
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.emulateMedia({ colorScheme: "light" })
+  await expectTheme(page, DARK)
+  origin.expectNone()
+})
 
 test.describe("système en clair", () => {
   test.use({ colorScheme: "light" })

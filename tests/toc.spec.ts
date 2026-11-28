@@ -82,12 +82,40 @@ test("chaque titre du Document a une ancre", async ({ page }) => {
   origin.expectNone()
 })
 
-test("en largeur mobile, le sommaire est replié et le texte occupe toute la largeur", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  const origin = await openDocument(page)
-  await expect(toc(page)).toBeHidden()
-  const article = await page.locator("article").boundingBox()
-  expect(article?.x).toBe(0)
-  expect(article?.width).toBe(390)
+test("l'en-tête YAML d'un Document n'est ni affiché ni dans le sommaire", async ({ page }) => {
+  const origin = watchOrigin(page)
+  await page.goto("/")
+  await page.evaluate(async (value) => {
+    await navigator.clipboard.writeText(value)
+  }, "---\ntitle: Note interne\nauteur: Camille\n---\n\n# Compte rendu\n\n## Décisions\n\nLe texte.\n")
+  await page.locator("body").press("ControlOrMeta+v")
+  await expect(page.getByRole("heading", { name: "Compte rendu" })).toBeVisible()
+  await expect(page.getByRole("banner")).toContainText("Compte rendu")
+  await expect(page.locator("article")).not.toContainText("auteur")
+  await expect(page.locator("article hr")).toHaveCount(0)
+  await expect(toc(page).getByRole("link")).toHaveText(["Décisions"])
   origin.expectNone()
+})
+
+test.describe("sur mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test("le sommaire est replié au-dessus du texte pleine largeur, s'ouvre au clic et ses liens marchent", async ({ page }) => {
+    const origin = await openDocument(page)
+    const fold = toc(page).getByText("Sommaire", { exact: true })
+    await expect(fold).toBeVisible()
+    await expect(toc(page).getByRole("link", { name: "Budget" })).toBeHidden()
+    const tocTop = await toc(page).evaluate((nav) => nav.getBoundingClientRect().top)
+    const articleTop = await page.locator("article").evaluate((article) => article.getBoundingClientRect().top)
+    expect(tocTop).toBeLessThan(articleTop)
+    const article = await page.locator("article").boundingBox()
+    expect(article?.x).toBe(0)
+    expect(article?.width).toBe(390)
+
+    await fold.click()
+    await toc(page).getByRole("link", { name: "Budget" }).click()
+    await expect(page).toHaveURL(/#budget$/)
+    await expect(page.getByRole("heading", { name: "Budget" })).toBeInViewport()
+    origin.expectNone()
+  })
 })

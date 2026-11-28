@@ -8,6 +8,13 @@
 .mermaid svg {
   max-width: 100%;
   height: auto;
+  /* beautiful-mermaid reads these optional overrides; the page's own (theme.css, Tailwind) would
+     paint labels and edges in background tones. initial makes it fall back to colours from --bg and --fg. */
+  --muted: initial;
+  --border: initial;
+  --line: initial;
+  --accent: initial;
+  --surface: initial;
 }
 
 /* Dark theme tokens (theme.css): the diagram follows the theme without being redrawn. */

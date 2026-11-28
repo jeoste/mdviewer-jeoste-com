@@ -16,7 +16,7 @@ const diagram = [
   "",
   "```mermaid",
   "graph LR",
-  "  Client --> Passerelle",
+  "  Client -->|appel| Passerelle",
   "  Passerelle --> Commandes",
   "```",
 ].join("\n")
@@ -75,6 +75,22 @@ test("un bloc mermaid est rendu en diagramme, en thème clair comme sombre", asy
   origin.expectNone()
 })
 
+test("le libellé d'une flèche Mermaid se lit en thème clair comme sombre", async ({ page }) => {
+  const { origin } = await open(page, diagram)
+  const label = page.locator("article .mermaid svg .edge-label text", { hasText: "appel" })
+  await expect(label).toBeVisible()
+  const contrast = () =>
+    label.evaluate((text) => [getComputedStyle(text).fill, getComputedStyle(document.body).backgroundColor])
+  const [lightFill, lightBackground] = await contrast()
+  expect(contrastRatio(lightFill, lightBackground)).toBeGreaterThan(3)
+
+  await page.getByRole("button", { name: "Passer en thème sombre" }).click()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  const [darkFill, darkBackground] = await contrast()
+  expect(contrastRatio(darkFill, darkBackground)).toBeGreaterThan(3)
+  origin.expectNone()
+})
+
 test("un Document sans maths ni Mermaid ne charge ni KaTeX ni Mermaid", async ({ page }) => {
   const { origin, requested } = await open(page, plain)
   await expect(page.getByText("Un paragraphe sans formule ni diagramme.")).toBeVisible()
@@ -86,4 +102,15 @@ test("un Document sans maths ni Mermaid ne charge ni KaTeX ni Mermaid", async ({
 function luminance(color: string) {
   const [r, g, b] = (color.match(/\d+(\.\d+)?/g) ?? []).map(Number)
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+// WCAG contrast of two computed colours: rgb(0-255) or color(srgb 0-1).
+function contrastRatio(a: string, b: string) {
+  const [la, lb] = [a, b].map((color) => {
+    const scale = color.startsWith("color(") ? 1 : 255
+    const [r, g, bl] = (color.match(/\d+(\.\d+)?/g) ?? []).map((value) => Number(value) / scale)
+    const linear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(bl)
+  })
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }

@@ -2,6 +2,8 @@ import { MarkdownDocument } from "@comark/react"
 import { parseMarkdown, type MarkdownDocument as ParsedDocument, type Node } from "comark"
 import alert from "comark/plugins/alert"
 import components from "comark/plugins/components"
+import frontmatter from "comark/plugins/frontmatter"
+import linkify from "comark/plugins/linkify"
 import math from "comark/plugins/math"
 import mermaid from "comark/plugins/mermaid"
 import security from "comark/plugins/security"
@@ -9,14 +11,20 @@ import taskList from "comark/plugins/task-list"
 import toc from "comark/plugins/toc"
 import type { ReactNode } from "react"
 import { Quote } from "./alert"
-import { figures, hasFigure, loadFigures } from "./figures"
+import { allowlist, hasFigure } from "./allowlist"
+import { figures, loadFigures } from "./figures"
 import { highlightCode } from "./highlight"
 import { lazyBlocks } from "./lazy-blocks"
 import "./prose.css"
 import { RemoteImages, safeComponents } from "./safe"
 
 // Pas de plugin HTML : le HTML brut et le JSX restent du texte (ADR 0001).
+// No attributes() either: every attribute a Document could write is more attack surface.
 const plugins = [
+  // The YAML header is metadata: neither shown nor in the table of contents.
+  frontmatter(),
+  // Bare URLs become links, rendered by SafeLink like any other.
+  linkify(),
   // depth counts from h2: 2 keeps h2 and h3.
   toc({ depth: 2, searchDepth: 3 }),
   alert(),
@@ -27,9 +35,10 @@ const plugins = [
   mermaid(),
   // After components(): it wraps components()' YAML rule.
   figures(),
-  security({
-    blockedTags: ["script", "style", "iframe", "object", "embed", "form"],
-  }),
+  // Only allowlisted elements and attributes reach the page (ADR 0001, 0002).
+  allowlist(),
+  // Still rejects javascript: and on* in Figure data and in the frontmatter.
+  security(),
 ]
 
 export type OpenedDocument = {
@@ -64,7 +73,6 @@ export async function openDocument(source: string): Promise<OpenedDocument> {
           value={parsed}
           // Figures first: the safe a/img overrides always win.
           components={figureRenderer ? { ...figureRenderer.components, ...documentComponents } : documentComponents}
-          transformNode={figureRenderer?.transformNode}
         />
       </RemoteImages>
     ),
