@@ -39,7 +39,7 @@ article :is(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-left: 1px solid #e5e5e5;
+  border-left: 1px solid var(--border);
 }
 
 .toc a {
@@ -47,7 +47,7 @@ article :is(h1, h2, h3, h4, h5, h6) {
   margin-left: -1px;
   padding: 0.25rem 0 0.25rem 0.75rem;
   border-left: 1px solid transparent;
-  color: #737373;
+  color: var(--muted-foreground);
   text-decoration: none;
   transition: color 150ms;
 }
@@ -57,11 +57,11 @@ article :is(h1, h2, h3, h4, h5, h6) {
 }
 
 .toc a:hover {
-  color: #171717;
+  color: var(--foreground);
 }
 
 .toc a[aria-current] {
-  border-left-color: #171717;
-  color: #171717;
+  border-left-color: var(--foreground);
+  color: var(--foreground);
   font-weight: 500;
 }
