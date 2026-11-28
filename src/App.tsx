@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { Toc } from "./reader/Toc"
 import { openDocument, type OpenedDocument } from "./render/document"
 
 function isTypingField(target: EventTarget | null) {
@@ -154,7 +155,10 @@ export function App() {
               <span className="reading-time">· {opened.minutes} min</span>
             </div>
           </header>
-          <article>{opened.body}</article>
+          <div className="reader">
+            <article>{opened.body}</article>
+            <Toc links={opened.toc} />
+          </div>
         </>
       )}
     </>
