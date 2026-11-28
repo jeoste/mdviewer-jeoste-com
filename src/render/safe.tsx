@@ -14,7 +14,8 @@ function resolve(address: string | undefined) {
 function SafeLink({ href, children, ...rest }: ComponentProps<"a">) {
   const url = resolve(href)
   if (!url || !LINK_PROTOCOLS.has(url.protocol)) return <span {...rest}>{children}</span>
-  const external = url.origin !== window.location.origin
+  // mailto: and tel: hand over to another app: no tab to open.
+  const external = url.protocol.startsWith("http") && url.origin !== window.location.origin
   return (
     <a {...rest} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
       {children}
