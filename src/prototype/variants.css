@@ -1,0 +1,130 @@
+/* PROTOTYPE: per-variant reading styles. Each variant owns its typography. */
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+
+/* Shiki dual theme: light colours inline, dark via --shiki-dark. */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+.remote-image {
+  display: block;
+  width: 100%;
+  padding: 1.25rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.75rem;
+  opacity: 0.6;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.unknown-figure {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.75rem 1rem;
+  border: 1px dashed oklch(0.7 0.15 60);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  color: oklch(0.6 0.13 60);
+}
+
+/* ───────────── A · Geist ───────────── */
+.va-prose {
+  font-family: "Geist Variable", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+.va-prose > * + * { margin-top: 1.25em; }
+.va-prose h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.04em; margin-bottom: 0.5em; }
+.va-prose h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; margin-top: 2.75em; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 5rem; }
+.va-prose h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; margin-top: 2em; scroll-margin-top: 5rem; }
+.va-prose a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.va-prose a:hover { text-decoration-color: currentColor; }
+.va-prose strong { font-weight: 600; }
+.va-prose ul, .va-prose ol { padding-left: 1.25rem; }
+.va-prose ul { list-style: disc; }
+.va-prose ol { list-style: decimal; }
+.va-prose li + li { margin-top: 0.35em; }
+.va-prose li::marker { color: var(--muted-foreground); }
+.va-prose .contains-task-list { list-style: none; padding-left: 0; }
+.va-prose .task-list-item-checkbox { margin-right: 0.6rem; accent-color: var(--foreground); }
+.va-prose :not(pre) > code { font-family: "Geist Mono Variable", monospace; font-size: 0.85em; padding: 0.15em 0.4em; border-radius: 0.375rem; background: var(--muted); border: 1px solid var(--border); }
+.va-prose pre { font-family: "Geist Mono Variable", monospace; font-size: 13px; line-height: 1.7; padding: 1.1rem 1.25rem; border-radius: 0.75rem; border: 1px solid var(--border); overflow-x: auto; background: var(--card) !important; }
+.va-prose table { width: 100%; font-size: 0.9rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden; }
+.va-prose th { text-align: left; font-weight: 500; color: var(--muted-foreground); background: var(--muted); }
+.va-prose th, .va-prose td { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); }
+.va-prose tr:last-child td { border-bottom: 0; }
+.va-prose blockquote { padding: 0.9rem 1.1rem; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--muted); font-size: 0.95rem; }
+.va-prose blockquote[data-kind="warning"] { border-color: oklch(0.8 0.12 75); background: oklch(0.97 0.04 85); color: oklch(0.42 0.09 60); }
+.dark .va-prose blockquote[data-kind="warning"] { border-color: oklch(0.45 0.1 70); background: oklch(0.25 0.05 70); color: oklch(0.88 0.08 80); }
+
+/* ───────────── B · Linear ───────────── */
+.vb-prose {
+  font-family: "Inter Variable", sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: oklch(0.86 0.01 270);
+  font-feature-settings: "cv11", "ss01";
+}
+.vb-prose > * + * { margin-top: 1.1em; }
+.vb-prose h1 { font-size: 2.25rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em; color: white; background: linear-gradient(180deg, #fff, oklch(0.75 0.03 280)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vb-prose h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; color: white; margin-top: 2.5em; scroll-margin-top: 2rem; }
+.vb-prose h3 { font-size: 1.05rem; font-weight: 600; color: white; margin-top: 1.75em; scroll-margin-top: 2rem; }
+.vb-prose p, .vb-prose li { color: oklch(0.78 0.015 270); }
+.vb-prose strong { color: white; font-weight: 600; }
+.vb-prose a { color: oklch(0.78 0.12 280); }
+.vb-prose ul { list-style: disc; padding-left: 1.2rem; }
+.vb-prose ol { list-style: decimal; padding-left: 1.2rem; }
+.vb-prose li::marker { color: oklch(0.55 0.08 280); }
+.vb-prose .contains-task-list { list-style: none; padding-left: 0; }
+.vb-prose .task-list-item-checkbox { margin-right: 0.6rem; accent-color: oklch(0.65 0.18 280); }
+.vb-prose :not(pre) > code { font-family: "Geist Mono Variable", monospace; font-size: 0.85em; padding: 0.15em 0.4em; border-radius: 0.3rem; background: oklch(1 0 0 / 0.06); color: oklch(0.85 0.08 300); }
+.vb-prose pre { font-family: "Geist Mono Variable", monospace; font-size: 13px; line-height: 1.7; padding: 1rem 1.2rem; border-radius: 0.6rem; overflow-x: auto; background: oklch(0.17 0.01 270) !important; box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 10px 30px -10px oklch(0 0 0 / 0.6); }
+.vb-prose table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.vb-prose th { text-align: left; font-weight: 500; color: oklch(0.6 0.02 270); border-bottom: 1px solid oklch(1 0 0 / 0.1); padding: 0.55rem 0.75rem; }
+.vb-prose td { padding: 0.55rem 0.75rem; border-bottom: 1px solid oklch(1 0 0 / 0.05); }
+.vb-prose tr:hover td { background: oklch(1 0 0 / 0.03); }
+.vb-prose blockquote { padding: 0.85rem 1rem; border-radius: 0.6rem; background: oklch(0.65 0.18 280 / 0.08); box-shadow: inset 0 0 0 1px oklch(0.65 0.18 280 / 0.25); font-size: 0.9rem; }
+.vb-prose blockquote[data-kind="warning"] { background: oklch(0.75 0.15 70 / 0.08); box-shadow: inset 0 0 0 1px oklch(0.75 0.15 70 / 0.3); }
+
+/* ───────────── C · Éditorial ───────────── */
+.vc-prose {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 20px;
+  line-height: 1.65;
+  color: oklch(0.27 0.02 60);
+  font-optical-sizing: auto;
+  hanging-punctuation: first;
+}
+.vc-prose > * + * { margin-top: 1.1em; }
+.vc-prose > h1:first-child { display: none; } /* title rendered in the hero */
+.vc-prose h2 { font-size: 1.9rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; margin-top: 2.2em; scroll-margin-top: 3rem; }
+.vc-prose h3 { font-size: 1.3rem; font-style: italic; font-weight: 500; margin-top: 1.6em; }
+.vc-prose a { color: oklch(0.5 0.13 35); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.vc-prose strong { font-weight: 650; }
+.vc-prose ul { list-style: "— "; padding-left: 1.4rem; }
+.vc-prose ol { list-style: decimal; padding-left: 1.4rem; }
+.vc-prose li::marker { color: oklch(0.6 0.08 40); }
+.vc-prose .contains-task-list { list-style: none; padding-left: 0; }
+.vc-prose .task-list-item-checkbox { margin-right: 0.6rem; accent-color: oklch(0.5 0.13 35); }
+.vc-prose :not(pre) > code { font-family: "Geist Mono Variable", monospace; font-size: 0.78em; padding: 0.1em 0.35em; border-radius: 0.25rem; background: oklch(0.93 0.02 75); }
+.vc-prose pre { font-family: "Geist Mono Variable", monospace; font-size: 13.5px; line-height: 1.75; padding: 1.3rem 1.5rem; margin-inline: -1.5rem; border-radius: 2px; overflow-x: auto; background: oklch(0.955 0.015 80) !important; border-left: 3px solid oklch(0.5 0.13 35); }
+.vc-prose table { width: 100%; font-size: 0.82em; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vc-prose th { text-align: left; font-weight: 600; font-variant: small-caps; letter-spacing: 0.04em; border-bottom: 2px solid currentColor; padding: 0.4rem 0.6rem; }
+.vc-prose td { padding: 0.45rem 0.6rem; border-bottom: 1px solid oklch(0.85 0.02 70); }
+.vc-prose blockquote { padding: 0.2rem 0 0.2rem 1.4rem; border-left: 2px solid oklch(0.5 0.13 35); font-style: italic; font-size: 1.05em; color: oklch(0.38 0.03 50); }
+.vc-prose blockquote[data-kind="warning"] { border-left-color: oklch(0.65 0.15 60); }
+.vc-prose [class*="graph"], .vc-prose .katex-display { font-size: 15px; }
+.vc-prose > h1:first-child + p { display: none; } /* lead rendered in the hero */
+.alert-label { display: block; margin-bottom: 0.25rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; font-style: normal; }
+.vc-prose .alert-label { font-family: "Inter Variable", sans-serif; }
+
+@media print {
+  .dark { color-scheme: light; }
+  pre, table, blockquote, [class*="graph"] { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
