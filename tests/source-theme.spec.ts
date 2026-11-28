@@ -67,7 +67,8 @@ const DARK = { page: "rgb(10, 10, 10)", code: "rgb(31, 31, 31)" }
 
 async function expectTheme(page: Page, theme: typeof LIGHT) {
   await expect(page.locator("body")).toHaveCSS("background-color", theme.page)
-  await expect(page.locator("article pre code")).toHaveCSS("background-color", theme.code)
+  // The code block background sits on <pre> since #5 (prose.css).
+  await expect(page.locator("article pre")).toHaveCSS("background-color", theme.code)
 }
 
 for (const [scheme, theme] of [
