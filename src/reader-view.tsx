@@ -26,14 +26,24 @@ export function useSourceView(reading: boolean) {
   return { source, toggleSource: () => setSource((shown) => !shown) }
 }
 
-// The theme starts from the system preference. The `dark` class on <html> is
-// what Comark's Mermaid watches and what switches Shiki to its dark colours.
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)")
+
+// The theme follows the system until the reader toggles it. The `dark` class on <html> is the one
+// switch the CSS reads (tokens, Shiki, Mermaid, Figures); `light` overrides theme.css's media query.
 export function useTheme() {
-  const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches)
+  const [system, setSystem] = useState(systemDark.matches)
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const dark = chosen ?? system
+  useEffect(() => {
+    const onChange = (event: MediaQueryListEvent) => setSystem(event.matches)
+    systemDark.addEventListener("change", onChange)
+    return () => systemDark.removeEventListener("change", onChange)
+  }, [])
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", dark)
+    document.documentElement.classList.toggle("light", !dark)
   }, [dark])
-  return { dark, toggleTheme: () => setDark((on) => !on) }
+  return { dark, toggleTheme: () => setChosen(!dark) }
 }
 
 export function SourceButton({ source, onToggle }: { source: boolean; onToggle: () => void }) {
