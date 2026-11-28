@@ -17,6 +17,7 @@ const plugins = [
 export type OpenedDocument = {
   title: string
   minutes: number
+  source: string
   body: ReactNode
   toc: TocLink[]
 }
@@ -32,6 +33,7 @@ export async function openDocument(source: string): Promise<OpenedDocument> {
   return {
     title: documentTitle(parsed),
     minutes: readingMinutes(source),
+    source,
     // A fresh key per Document blocks its Images distantes again.
     body: (
       <RemoteImages key={++openedCount}>
