@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { clearRecents, formatOpenedAt, formatSize, listRecents, rememberRecent, type Recent } from "./recents"
 import { Toc } from "./reader/Toc"
 import { openDocument, type OpenedDocument } from "./render/document"
 import { isTypingField, SourceButton, SourceText, ThemeButton, useSourceView, useTheme } from "./reader-view"
@@ -24,6 +25,7 @@ function isFileDrag(event: DragEvent) {
 export function App() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [opened, setOpened] = useState<OpenedDocument | null>(null)
+  const [recents, setRecents] = useState<Recent[] | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const readGeneration = useRef(0)
@@ -37,6 +39,17 @@ export function App() {
   function showPasted(text: string) {
     readGeneration.current += 1
     publish(text, null)
+  }
+
+  function openRecent(recent: Recent) {
+    readGeneration.current += 1
+    publish(recent.content, recent.name)
+  }
+
+  function eraseRecents() {
+    void clearRecents().then((cleared) => {
+      if (cleared) setRecents([])
+    })
   }
 
   function takeFile(file: File | undefined) {
@@ -117,12 +130,29 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    let current = true
+    void listRecents().then((items) => {
+      if (current) setRecents(items)
+    })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  useEffect(() => {
     if (draft === null) return
     let current = true
     const { text, name } = draft
-    void openDocument(text).then((document) => {
+    void openDocument(text).then(async (document) => {
       if (!current) return
-      setOpened(name === null ? document : { ...document, title: name })
+      const titled = name === null ? document : { ...document, title: name }
+      try {
+        await rememberRecent(titled.title, text)
+      } catch {
+        // A refused store must not block reading.
+      }
+      if (!current) return
+      setOpened(titled)
     })
     return () => {
       current = false
@@ -139,7 +169,13 @@ export function App() {
         onChange={onPick}
       />
       {opened === null ? (
-        <Home dragOver={dragOver} onOpen={() => inputRef.current?.click()} />
+        <Home
+          dragOver={dragOver}
+          onOpen={() => inputRef.current?.click()}
+          recents={recents ?? []}
+          onOpenRecent={openRecent}
+          onClear={eraseRecents}
+        />
       ) : (
         <>
           <header>
@@ -163,7 +199,19 @@ export function App() {
   )
 }
 
-function Home({ dragOver, onOpen }: { dragOver: boolean; onOpen: () => void }) {
+function Home({
+  dragOver,
+  onOpen,
+  recents,
+  onOpenRecent,
+  onClear,
+}: {
+  dragOver: boolean
+  onOpen: () => void
+  recents: Recent[]
+  onOpenRecent: (recent: Recent) => void
+  onClear: () => void
+}) {
   return (
     <main className="home">
       <p className="eyebrow">mdviewer</p>
@@ -177,6 +225,25 @@ function Home({ dragOver, onOpen }: { dragOver: boolean; onOpen: () => void }) {
           <kbd>⌘V</kbd>
         </p>
       </section>
+      {recents.length > 0 && (
+        <section className="recents" aria-label="Récents">
+          <div className="recents-head">
+            <h2>Récents</h2>
+            <button type="button" onClick={onClear}>Tout effacer</button>
+          </div>
+          <ul>
+            {recents.map((recent) => (
+              <li key={recent.name}>
+                <button type="button" onClick={() => onOpenRecent(recent)}>
+                  <span className="recent-name">{recent.name}</span>
+                  <span className="recent-size">{formatSize(recent.size)}</span>
+                  <span className="recent-when">{formatOpenedAt(recent.openedAt)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }
