@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { openDocument, type OpenedDocument } from "./render/document"
 
 function isTypingField(target: EventTarget | null) {
@@ -10,9 +10,66 @@ function isTypingField(target: EventTarget | null) {
   )
 }
 
+type Draft = { text: string; name: string | null }
+
+const DOCUMENT_EXTENSIONS = ["md", "markdown", "mdx", "txt"]
+const DOCUMENT_FILE = new RegExp(`\\.(${DOCUMENT_EXTENSIONS.join("|")})$`, "i")
+const DOCUMENT_ACCEPT = [
+  ...DOCUMENT_EXTENSIONS.map((extension) => `.${extension}`),
+  "text/markdown",
+  "text/plain",
+].join(",")
+
+function isDocumentFile(file: File) {
+  return DOCUMENT_FILE.test(file.name)
+}
+
+function isFileDrag(event: DragEvent) {
+  return Array.from(event.dataTransfer?.types ?? []).includes("Files")
+}
+
 export function App() {
-  const [pasted, setPasted] = useState<string | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
   const [opened, setOpened] = useState<OpenedDocument | null>(null)
+  const [dragOver, setDragOver] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const readGeneration = useRef(0)
+
+  function publish(text: string, name: string | null) {
+    setDraft({ text, name })
+  }
+
+  function showPasted(text: string) {
+    readGeneration.current += 1
+    publish(text, null)
+  }
+
+  function takeFile(file: File | undefined) {
+    if (!file || !isDocumentFile(file)) return
+    const generation = ++readGeneration.current
+    const name = file.name
+    void file.text().then((text) => {
+      if (generation !== readGeneration.current) return
+      publish(text, name)
+    })
+  }
+
+  function onPick(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    takeFile(file)
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.shiftKey) return
+      if (event.code !== "KeyO" || (!event.metaKey && !event.ctrlKey)) return
+      inputRef.current?.click()
+      event.preventDefault()
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [])
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -20,48 +77,104 @@ export function App() {
       const text = event.clipboardData?.getData("text/plain")
       if (!text) return
       event.preventDefault()
-      setPasted(text)
+      showPasted(text)
     }
     window.addEventListener("paste", onPaste)
     return () => window.removeEventListener("paste", onPaste)
   }, [])
 
   useEffect(() => {
-    if (pasted === null) return
+    let depth = 0
+    const onDragEnter = (event: DragEvent) => {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+      depth += 1
+      setDragOver(true)
+    }
+    const onDragOver = (event: DragEvent) => {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+    }
+    const onDragLeave = (event: DragEvent) => {
+      if (!isFileDrag(event)) return
+      depth -= 1
+      if (depth <= 0) {
+        depth = 0
+        setDragOver(false)
+      }
+    }
+    const onDrop = (event: DragEvent) => {
+      event.preventDefault()
+      depth = 0
+      setDragOver(false)
+      takeFile(event.dataTransfer?.files[0])
+    }
+    window.addEventListener("dragenter", onDragEnter)
+    window.addEventListener("dragover", onDragOver)
+    window.addEventListener("dragleave", onDragLeave)
+    window.addEventListener("drop", onDrop)
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter)
+      window.removeEventListener("dragover", onDragOver)
+      window.removeEventListener("dragleave", onDragLeave)
+      window.removeEventListener("drop", onDrop)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (draft === null) return
     let current = true
-    void openDocument(pasted).then((document) => {
-      if (current) setOpened(document)
+    const { text, name } = draft
+    void openDocument(text).then((document) => {
+      if (!current) return
+      setOpened(name === null ? document : { ...document, title: name })
     })
     return () => {
       current = false
     }
-  }, [pasted])
-
-  if (opened === null) return <Home />
+  }, [draft])
 
   return (
     <>
-      <header>
-        <div className="bar">
-          <span className="brand">mdviewer /</span>
-          <span className="doc-name">{opened.title}</span>
-          <span className="reading-time">· {opened.minutes} min</span>
-        </div>
-      </header>
-      <article>{opened.body}</article>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={DOCUMENT_ACCEPT}
+        hidden
+        onChange={onPick}
+      />
+      {opened === null ? (
+        <Home dragOver={dragOver} onOpen={() => inputRef.current?.click()} />
+      ) : (
+        <>
+          <header>
+            <div className="bar">
+              <span className="brand">mdviewer /</span>
+              <span className="doc-name">{opened.title}</span>
+              <span className="reading-time">· {opened.minutes} min</span>
+            </div>
+          </header>
+          <article>{opened.body}</article>
+        </>
+      )}
     </>
   )
 }
 
-function Home() {
+function Home({ dragOver, onOpen }: { dragOver: boolean; onOpen: () => void }) {
   return (
     <main className="home">
       <p className="eyebrow">mdviewer</p>
       <h1>Lire du markdown, joliment.</h1>
       <p className="lede">Le Document reste dans votre navigateur. Rien n{"'"}est envoyé.</p>
-      <p className="hint">
-        Collez un texte avec <kbd>⌘V</kbd>.
-      </p>
+      <section className={dragOver ? "drop over" : "drop"} aria-label="Dépôt">
+        <p className="drop-title">Déposez un fichier .md</p>
+        <p className="hint">
+          ou <button type="button" onClick={onOpen}>Ouvrir</button>
+          {" · ou collez avec "}
+          <kbd>⌘V</kbd>
+        </p>
+      </section>
     </main>
   )
 }
