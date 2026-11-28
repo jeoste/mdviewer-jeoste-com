@@ -25,8 +25,10 @@ const SECURITY_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
 }
 
+const IMMUTABLE = "public, max-age=31536000, immutable"
+const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
+
 test("la configuration Vercel garde les en-têtes de sécurité et la CSP", () => {
-  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
   const groups = config.headers ?? []
   const catchAll = groups.find((group) => group.source === "/(.*)")
   assert.ok(catchAll, "le groupe /(.*) manque")
@@ -42,4 +44,35 @@ test("la configuration Vercel garde les en-têtes de sécurité et la CSP", () =
       assert.equal(header.value, SECURITY_HEADERS[header.key], `${group.source} ${header.key}`)
     }
   }
+})
+
+test("les fichiers versionnés sont en cache immutable d'un an, pas la page HTML", () => {
+  // shortcut: lit chaque `source` Vercel comme une regex, faux pour les paramètres nommés (`:file*`) ; passer à path-to-regexp le jour où il en apparaît un
+  const cacheOf = (path) =>
+    (config.headers ?? [])
+      .filter((group) => new RegExp(`^${group.source}$`).test(path))
+      .flatMap((group) => group.headers)
+      .find((header) => header.key === "Cache-Control")?.value
+
+  assert.equal(cacheOf("/assets/index-a1b2c3.js"), IMMUTABLE)
+  assert.equal(cacheOf("/assets/geist-latin-wght-normal-a1b2c3.woff2"), IMMUTABLE)
+  assert.equal(cacheOf("/"), undefined, "la page HTML garde le cache par défaut de Vercel (max-age=0)")
+  assert.equal(cacheOf("/index.html"), undefined)
+})
+
+// Ne tourne qu'avec LIVE_URL : voir « Déploiement » dans le README.
+test("la réponse en ligne porte les en-têtes de sécurité et le bon cache", { skip: !process.env.LIVE_URL }, async () => {
+  const page = await fetch(process.env.LIVE_URL)
+  assert.equal(page.status, 200)
+  for (const [key, expected] of Object.entries(SECURITY_HEADERS)) {
+    assert.equal(page.headers.get(key), expected, key)
+  }
+  assert.match(page.headers.get("cache-control"), /max-age=0/)
+
+  const html = await page.text()
+  const asset = html.match(/\/assets\/[^"]+\.js/)?.[0]
+  assert.ok(asset, "aucun script versionné dans la page")
+  const script = await fetch(new URL(asset, process.env.LIVE_URL))
+  assert.equal(script.status, 200)
+  assert.equal(script.headers.get("cache-control"), IMMUTABLE)
 })
