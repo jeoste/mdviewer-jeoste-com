@@ -28,3 +28,13 @@ pnpm test
 ```
 
 Les tests ouvrent le build de production dans Chromium, collent un Document, et vérifient qu'aucune requête ne sort de l'origine. Un autre test lit `vercel.json` et échoue si un en-tête de sécurité ou une directive CSP manque ou s'affaiblit. Le budget de l'accueil est de 300 Ko compressés.
+
+## Déploiement
+
+Le projet Vercel `mdviewer-jeoste-com` (équipe jeoste-workspace) est relié à ce repo : un push sur `main` part en production sur mdviewer.jeoste.com, chaque PR a sa preview, protégée par Vercel Authentication. Le projet n'a aucune variable d'environnement.
+
+Pour vérifier les en-têtes et le cache sur la réponse en ligne :
+
+```sh
+LIVE_URL=https://mdviewer.jeoste.com node --test tests/vercel-headers.test.mjs
+```
