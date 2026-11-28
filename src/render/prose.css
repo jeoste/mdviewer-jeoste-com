@@ -1,0 +1,127 @@
+/* Geist prose from the prototype (variant A): code, alerts, tables, task lists.
+   Neutral colours are theme.css tokens; Shiki's dark colours live in theme.css too. */
+
+article pre {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+  overflow-x: auto;
+}
+
+article pre code {
+  padding: 1.1rem 1.25rem;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+article blockquote {
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+  font-size: 0.95rem;
+}
+
+article blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+article blockquote[data-kind="tip"] {
+  border-color: oklch(0.8 0.1 150);
+  background: oklch(0.97 0.03 150);
+  color: oklch(0.4 0.09 150);
+}
+
+article blockquote[data-kind="important"] {
+  border-color: oklch(0.8 0.1 290);
+  background: oklch(0.97 0.03 290);
+  color: oklch(0.42 0.12 290);
+}
+
+article blockquote[data-kind="warning"] {
+  border-color: oklch(0.8 0.12 75);
+  background: oklch(0.97 0.04 85);
+  color: oklch(0.42 0.09 60);
+}
+
+article blockquote[data-kind="caution"] {
+  border-color: oklch(0.78 0.12 25);
+  background: oklch(0.97 0.03 25);
+  color: oklch(0.45 0.14 25);
+}
+
+.dark article blockquote[data-kind="tip"] {
+  border-color: oklch(0.45 0.08 150);
+  background: oklch(0.25 0.04 150);
+  color: oklch(0.88 0.07 150);
+}
+
+.dark article blockquote[data-kind="important"] {
+  border-color: oklch(0.45 0.1 290);
+  background: oklch(0.25 0.05 290);
+  color: oklch(0.88 0.07 290);
+}
+
+.dark article blockquote[data-kind="warning"] {
+  border-color: oklch(0.45 0.1 70);
+  background: oklch(0.25 0.05 70);
+  color: oklch(0.88 0.08 80);
+}
+
+.dark article blockquote[data-kind="caution"] {
+  border-color: oklch(0.45 0.12 25);
+  background: oklch(0.25 0.05 25);
+  color: oklch(0.88 0.07 25);
+}
+
+.alert-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+article table {
+  width: 100%;
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+article th {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-align: left;
+}
+
+article th,
+article td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+article tr:last-child td {
+  border-bottom: 0;
+}
+
+article .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+article .task-list-item-checkbox {
+  margin: 0 0.6rem 0 0;
+  accent-color: currentColor;
+}
