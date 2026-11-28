@@ -10,10 +10,36 @@ article :is(h1, h2, h3, h4, h5, h6) {
 }
 
 .toc {
+  order: -1;
+  margin: 1rem 1.25rem 0;
+  font-size: 0.875rem;
+}
+
+.toc summary {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toc details[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+.toc .toc-title {
   display: none;
 }
 
 @media (min-width: 64rem) {
+  .toc summary {
+    display: none;
+  }
+
+  .toc .toc-title {
+    display: block;
+  }
+
   .reader {
     grid-template-columns: minmax(0, 1fr) 12.5rem;
     gap: 4rem;
@@ -21,11 +47,11 @@ article :is(h1, h2, h3, h4, h5, h6) {
   }
 
   .toc {
-    display: block;
+    order: 0;
     position: sticky;
     top: 6rem;
     align-self: start;
-    margin-top: 3.5rem;
+    margin: 3.5rem 0 0;
     font-size: 0.8125rem;
   }
 }
