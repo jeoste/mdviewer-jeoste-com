@@ -62,6 +62,16 @@ test("un lien externe s'ouvre dans un nouvel onglet sans transmettre l'adresse",
   origin.expectNone()
 })
 
+test("une adresse nue devient un lien externe sûr", async ({ page }) => {
+  const origin = await visit(page)
+  await paste(page, "# Liens\n\nVoir https://example.com/doc pour le détail.\n")
+  const link = page.getByRole("link", { name: "https://example.com/doc" })
+  await expect(link).toHaveAttribute("href", "https://example.com/doc")
+  await expect(link).toHaveAttribute("target", "_blank")
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer")
+  origin.expectNone()
+})
+
 test("une Image distante reste bloquée jusqu'au clic sur Charger les images", async ({ page }) => {
   await serveRemoteImages(page)
   const remote = watchRemote(page)

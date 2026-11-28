@@ -2,6 +2,8 @@ import { MarkdownDocument } from "@comark/react"
 import { parseMarkdown, type MarkdownDocument as ParsedDocument, type Node } from "comark"
 import alert from "comark/plugins/alert"
 import components from "comark/plugins/components"
+import frontmatter from "comark/plugins/frontmatter"
+import linkify from "comark/plugins/linkify"
 import math from "comark/plugins/math"
 import mermaid from "comark/plugins/mermaid"
 import security from "comark/plugins/security"
@@ -17,7 +19,12 @@ import "./prose.css"
 import { RemoteImages, safeComponents } from "./safe"
 
 // Pas de plugin HTML : le HTML brut et le JSX restent du texte (ADR 0001).
+// No attributes() either: every attribute a Document could write is more attack surface.
 const plugins = [
+  // The YAML header is metadata: neither shown nor in the table of contents.
+  frontmatter(),
+  // Bare URLs become links, rendered by SafeLink like any other.
+  linkify(),
   // depth counts from h2: 2 keeps h2 and h3.
   toc({ depth: 2, searchDepth: 3 }),
   alert(),
