@@ -9,6 +9,7 @@ import taskList from "comark/plugins/task-list"
 import toc from "comark/plugins/toc"
 import type { ReactNode } from "react"
 import { Quote } from "./alert"
+import { figures, hasFigure, loadFigures } from "./figures"
 import { highlightCode } from "./highlight"
 import { lazyBlocks } from "./lazy-blocks"
 import "./prose.css"
@@ -24,6 +25,8 @@ const plugins = [
   components(),
   math(),
   mermaid(),
+  // After components(): it wraps components()' YAML rule.
+  figures(),
   security({
     blockedTags: ["script", "style", "iframe", "object", "embed", "form"],
   }),
@@ -42,12 +45,14 @@ export type TocLink = { id: string; text: string; depth: number; children?: TocL
 const flatToc = (links: TocLink[]): TocLink[] => links.flatMap((link) => [link, ...flatToc(link.children ?? [])])
 
 // One map for every renderer override: safe links and images, alerts, lazy maths and diagrams.
+// A Document with a Figure adds the lazy mdxcn components to it.
 const documentComponents = { ...safeComponents, blockquote: Quote, ...lazyBlocks }
 
 let openedCount = 0
 
 export async function openDocument(source: string): Promise<OpenedDocument> {
   const parsed = await highlightCode(await parseMarkdown(source, { registerDefaultPlugins: false, plugins }))
+  const figureRenderer = hasFigure(parsed.nodes) ? await loadFigures() : undefined
   return {
     title: documentTitle(parsed),
     minutes: readingMinutes(source),
@@ -55,7 +60,12 @@ export async function openDocument(source: string): Promise<OpenedDocument> {
     // A fresh key per Document blocks its Images distantes again.
     body: (
       <RemoteImages key={++openedCount}>
-        <MarkdownDocument value={parsed} components={documentComponents} />
+        <MarkdownDocument
+          value={parsed}
+          // Figures first: the safe a/img overrides always win.
+          components={figureRenderer ? { ...figureRenderer.components, ...documentComponents } : documentComponents}
+          transformNode={figureRenderer?.transformNode}
+        />
       </RemoteImages>
     ),
     toc: flatToc((parsed.meta as { toc?: { links: TocLink[] } }).toc?.links ?? []),
