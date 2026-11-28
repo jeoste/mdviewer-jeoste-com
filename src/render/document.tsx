@@ -1,11 +1,14 @@
 import { MarkdownDocument } from "@comark/react"
 import { parseMarkdown, type MarkdownDocument as ParsedDocument, type Node } from "comark"
 import security from "comark/plugins/security"
+import toc from "comark/plugins/toc"
 import type { ReactNode } from "react"
 import { RemoteImages, safeComponents } from "./safe"
 
 // Pas de plugin HTML : le HTML brut et le JSX restent du texte (ADR 0001).
 const plugins = [
+  // depth counts from h2: 2 keeps h2 and h3.
+  toc({ depth: 2, searchDepth: 3 }),
   security({
     blockedTags: ["script", "style", "iframe", "object", "embed", "form"],
   }),
@@ -15,7 +18,12 @@ export type OpenedDocument = {
   title: string
   minutes: number
   body: ReactNode
+  toc: TocLink[]
 }
+
+export type TocLink = { id: string; text: string; depth: number; children?: TocLink[] }
+
+const flatToc = (links: TocLink[]): TocLink[] => links.flatMap((link) => [link, ...flatToc(link.children ?? [])])
 
 let openedCount = 0
 
@@ -30,6 +38,7 @@ export async function openDocument(source: string): Promise<OpenedDocument> {
         <MarkdownDocument value={parsed} components={safeComponents} />
       </RemoteImages>
     ),
+    toc: flatToc((parsed.meta as { toc?: { links: TocLink[] } }).toc?.links ?? []),
   }
 }
 
