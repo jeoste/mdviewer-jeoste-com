@@ -54,28 +54,30 @@ article blockquote[data-kind="caution"] {
   color: oklch(0.45 0.14 25);
 }
 
-.dark article blockquote[data-kind="tip"] {
-  border-color: oklch(0.45 0.08 150);
-  background: oklch(0.25 0.04 150);
-  color: oklch(0.88 0.07 150);
-}
+@media not print {
+  .dark article blockquote[data-kind="tip"] {
+    border-color: oklch(0.45 0.08 150);
+    background: oklch(0.25 0.04 150);
+    color: oklch(0.88 0.07 150);
+  }
 
-.dark article blockquote[data-kind="important"] {
-  border-color: oklch(0.45 0.1 290);
-  background: oklch(0.25 0.05 290);
-  color: oklch(0.88 0.07 290);
-}
+  .dark article blockquote[data-kind="important"] {
+    border-color: oklch(0.45 0.1 290);
+    background: oklch(0.25 0.05 290);
+    color: oklch(0.88 0.07 290);
+  }
 
-.dark article blockquote[data-kind="warning"] {
-  border-color: oklch(0.45 0.1 70);
-  background: oklch(0.25 0.05 70);
-  color: oklch(0.88 0.08 80);
-}
+  .dark article blockquote[data-kind="warning"] {
+    border-color: oklch(0.45 0.1 70);
+    background: oklch(0.25 0.05 70);
+    color: oklch(0.88 0.08 80);
+  }
 
-.dark article blockquote[data-kind="caution"] {
-  border-color: oklch(0.45 0.12 25);
-  background: oklch(0.25 0.05 25);
-  color: oklch(0.88 0.07 25);
+  .dark article blockquote[data-kind="caution"] {
+    border-color: oklch(0.45 0.12 25);
+    background: oklch(0.25 0.05 25);
+    color: oklch(0.88 0.07 25);
+  }
 }
 
 .alert-label {

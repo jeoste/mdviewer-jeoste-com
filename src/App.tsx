@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { clearRecents, formatOpenedAt, formatSize, listRecents, rememberRecent, type Recent } from "./recents"
 import { Toc } from "./reader/Toc"
 import { openDocument, type OpenedDocument } from "./render/document"
-import { isTypingField, SourceButton, SourceText, ThemeButton, useSourceView, useTheme } from "./reader-view"
+import { isTypingField, PrintButton, SourceButton, SourceText, ThemeButton, usePrintShortcut, useSourceView, useTheme } from "./reader-view"
 
 type Draft = { text: string; name: string | null }
 
@@ -31,6 +31,7 @@ export function App() {
   const readGeneration = useRef(0)
   const { source, toggleSource } = useSourceView(opened !== null)
   const { dark, toggleTheme } = useTheme()
+  usePrintShortcut(opened !== null)
 
   function publish(text: string, name: string | null) {
     setDraft({ text, name })
@@ -186,11 +187,15 @@ export function App() {
               <div className="bar-actions">
                 <SourceButton source={source} onToggle={toggleSource} />
                 <ThemeButton dark={dark} onToggle={toggleTheme} />
+                <PrintButton />
               </div>
             </div>
           </header>
           <div className="reader">
-            <article>{source ? <SourceText text={opened.source} /> : opened.body}</article>
+            <article>
+              <p className="print-title">{opened.heading}</p>
+              {source ? <SourceText text={opened.source} /> : opened.body}
+            </article>
             {!source && <Toc links={opened.toc} />}
           </div>
         </>

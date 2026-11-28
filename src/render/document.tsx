@@ -43,6 +43,7 @@ const plugins = [
 
 export type OpenedDocument = {
   title: string
+  heading: string
   minutes: number
   source: string
   body: ReactNode
@@ -62,8 +63,10 @@ let openedCount = 0
 export async function openDocument(source: string): Promise<OpenedDocument> {
   const parsed = await highlightCode(await parseMarkdown(source, { registerDefaultPlugins: false, plugins }))
   const figureRenderer = hasFigure(parsed.nodes) ? await loadFigures() : undefined
+  const heading = documentTitle(parsed)
   return {
-    title: documentTitle(parsed),
+    title: heading,
+    heading,
     minutes: readingMinutes(source),
     source,
     // A fresh key per Document blocks its Images distantes again.

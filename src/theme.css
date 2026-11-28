@@ -28,10 +28,12 @@
   }
 }
 
-/* Shiki dual theme: light colours inline, dark ones in --shiki-dark. */
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark) !important;
+/* Shiki dual theme: light colours inline, dark ones in --shiki-dark. Print keeps the light colours. */
+@media not print {
+  .dark .shiki,
+  .dark .shiki span {
+    color: var(--shiki-dark) !important;
+  }
 }
 
 .bar-actions {

@@ -4,6 +4,7 @@ import "@fontsource-variable/geist/wght.css"
 import "@fontsource-variable/geist-mono/wght.css"
 import { App } from "./App"
 import "./index.css"
+import "./print.css"
 
 const root = document.getElementById("root")
 if (!root) throw new Error("racine absente")

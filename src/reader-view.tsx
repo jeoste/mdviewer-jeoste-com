@@ -54,6 +54,29 @@ export function SourceButton({ source, onToggle }: { source: boolean; onToggle: 
   )
 }
 
+// ⌘P / Ctrl+P prints the open Document. The browser shortcut does not fire window.print in this app.
+export function usePrintShortcut(reading: boolean) {
+  useEffect(() => {
+    if (!reading) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.shiftKey) return
+      if (event.code !== "KeyP" || (!event.metaKey && !event.ctrlKey)) return
+      event.preventDefault()
+      window.print()
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [reading])
+}
+
+export function PrintButton() {
+  return (
+    <button type="button" className="bar-button" title="Exporter en PDF (⌘P)" onClick={() => window.print()}>
+      Exporter en PDF
+    </button>
+  )
+}
+
 export function ThemeButton({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
   const label = dark ? "Passer en thème clair" : "Passer en thème sombre"
   return (
