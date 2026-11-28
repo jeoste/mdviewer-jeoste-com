@@ -27,7 +27,7 @@ pnpm exec playwright install chromium
 pnpm test
 ```
 
-Les tests ouvrent le build de production dans Chromium, collent un Document, et vérifient qu'aucune requête ne sort de l'origine. Un autre test lit `vercel.json` et échoue si un en-tête de sécurité ou une directive CSP manque ou s'affaiblit. Le budget de l'accueil est de 300 Ko compressés.
+Les tests ouvrent le build de production dans Chromium, collent un Document, et vérifient qu'aucune requête ne sort de l'origine. Un autre test lit `vercel.json` et échoue si un en-tête de sécurité ou une directive CSP manque ou s'affaiblit, si les fichiers de `/assets` perdent leur cache `immutable` d'un an, ou si la page HTML se met à être mise en cache. Le budget de l'accueil est de 300 Ko compressés.
 
 ## Déploiement
 

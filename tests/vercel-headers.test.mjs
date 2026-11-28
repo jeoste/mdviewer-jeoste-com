@@ -25,8 +25,10 @@ const SECURITY_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
 }
 
+const IMMUTABLE = "public, max-age=31536000, immutable"
+const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
+
 test("la configuration Vercel garde les en-têtes de sécurité et la CSP", () => {
-  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
   const groups = config.headers ?? []
   const catchAll = groups.find((group) => group.source === "/(.*)")
   assert.ok(catchAll, "le groupe /(.*) manque")
@@ -44,10 +46,8 @@ test("la configuration Vercel garde les en-têtes de sécurité et la CSP", () =
   }
 })
 
-const IMMUTABLE = "public, max-age=31536000, immutable"
-
 test("les fichiers versionnés sont en cache immutable d'un an, pas la page HTML", () => {
-  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
+  // shortcut: lit chaque `source` Vercel comme une regex, faux pour les paramètres nommés (`:file*`) ; passer à path-to-regexp le jour où il en apparaît un
   const cacheOf = (path) =>
     (config.headers ?? [])
       .filter((group) => new RegExp(`^${group.source}$`).test(path))
@@ -60,7 +60,7 @@ test("les fichiers versionnés sont en cache immutable d'un an, pas la page HTML
   assert.equal(cacheOf("/index.html"), undefined)
 })
 
-// Vérification de la réponse réelle : LIVE_URL=https://mdviewer.jeoste.com node --test tests/vercel-headers.test.mjs
+// Ne tourne qu'avec LIVE_URL : voir « Déploiement » dans le README.
 test("la réponse en ligne porte les en-têtes de sécurité et le bon cache", { skip: !process.env.LIVE_URL }, async () => {
   const page = await fetch(process.env.LIVE_URL)
   assert.equal(page.status, 200)
