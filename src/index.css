@@ -228,6 +228,17 @@ header {
   flex: none;
 }
 
+button.brand {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button.brand:hover {
+  color: var(--foreground);
+}
+
 .doc-name {
   overflow: hidden;
   font-weight: 600;
