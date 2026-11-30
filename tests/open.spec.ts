@@ -128,3 +128,25 @@ test("déposer un .markdown, un .mdx ou un .txt l'ouvre sous son nom", async ({ 
   await expect(page.getByRole("banner").getByText("Sans titre")).toHaveCount(0)
   origin.expectNone()
 })
+
+test("le nom mdviewer de la barre ramène à l'accueil, d'où l'on rouvre un Document", async ({ page }) => {
+  const origin = await visit(page)
+  await dropFile(page, "premier.md", "# Premier")
+  await expect(page.getByRole("heading", { name: "Premier" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Accueil" }).click()
+  await expect(page.getByRole("region", { name: "Dépôt" })).toBeVisible()
+  await expect(page.getByRole("region", { name: "Récents" }).getByRole("button", { name: /premier\.md/ })).toBeVisible()
+
+  await dropFile(page, "second.md", "# Second")
+  await expect(page.getByRole("heading", { name: "Second" })).toBeVisible()
+  origin.expectNone()
+})
+
+test("la page déclare une favicon servie par le site", async ({ page }) => {
+  await visit(page)
+  const href = await page.locator('link[rel="icon"]').getAttribute("href")
+  const response = await page.request.get(href!)
+  expect(response.ok()).toBe(true)
+  expect(response.headers()["content-type"]).toContain("image/svg+xml")
+})

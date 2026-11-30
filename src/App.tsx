@@ -53,6 +53,13 @@ export function App() {
     })
   }
 
+  function goHome() {
+    readGeneration.current += 1
+    setDraft(null)
+    setOpened(null)
+    void listRecents().then(setRecents)
+  }
+
   function takeFile(file: File | undefined) {
     if (!file || !isDocumentFile(file)) return
     const generation = ++readGeneration.current
@@ -181,7 +188,9 @@ export function App() {
         <>
           <header>
             <div className="bar">
-              <span className="brand">mdviewer /</span>
+              <button type="button" className="brand" onClick={goHome} aria-label="Accueil">
+                mdviewer /
+              </button>
               <span className="doc-name">{opened.title}</span>
               <span className="reading-time">· {opened.minutes} min</span>
               <div className="bar-actions">
