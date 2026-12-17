@@ -17,6 +17,7 @@ import { highlightCode } from "./highlight"
 import { lazyBlocks } from "./lazy-blocks"
 import "./prose.css"
 import { RemoteImages, safeComponents } from "./safe"
+import { ScrollTable } from "./scroll-table"
 
 // Pas de plugin HTML : le HTML brut et le JSX restent du texte (ADR 0001).
 // No attributes() either: every attribute a Document could write is more attack surface.
@@ -54,9 +55,9 @@ export type TocLink = { id: string; text: string; depth: number; children?: TocL
 
 const flatToc = (links: TocLink[]): TocLink[] => links.flatMap((link) => [link, ...flatToc(link.children ?? [])])
 
-// One map for every renderer override: safe links and images, alerts, lazy maths and diagrams.
+// One map for every renderer override: safe links and images, alerts, scrollable tables, lazy maths and diagrams.
 // A Document with a Figure adds the lazy mdxcn components to it.
-const documentComponents = { ...safeComponents, blockquote: Quote, ...lazyBlocks }
+const documentComponents = { ...safeComponents, blockquote: Quote, table: ScrollTable, ...lazyBlocks }
 
 let openedCount = 0
 

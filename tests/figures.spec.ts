@@ -193,3 +193,12 @@ test("une Figure sans tiret est rendue et une Figure mal orthographiée est sign
   await expect(page.locator("callout")).toHaveCount(0)
   origin.expectNone()
 })
+
+test("une Figure lit encore le tableau Markdown qu'elle contient", async ({ page }) => {
+  const origin = await visit(page)
+  await paste(page, ["# Suivi", "", "::graph-table", "| Équipe | Coût |", "| --- | --- |", "| Alpha | 12 |", "| Beta | 30 |", "::"].join("\n"))
+  const figure = page.locator("article figure")
+  await expect(figure.getByRole("cell", { name: "Alpha" })).toBeVisible()
+  await expect(figure.locator(".table-scroll")).toHaveCount(0)
+  origin.expectNone()
+})

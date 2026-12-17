@@ -144,3 +144,37 @@ test("les tableaux GFM et les listes de tâches sont rendus au style Geist", asy
   await expect(page.getByRole("listitem").filter({ hasText: "Bascule DNS" })).toHaveCSS("list-style-type", "none")
   origin.expectNone()
 })
+
+for (const width of [390, 1024, 1440]) {
+  test(`à ${width} px, un tableau large et de longs noms restent dans leur colonne`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const { origin } = await visit(page)
+    const name = "COMMANDE_srv_notification_client_modele"
+    const columns = Array.from({ length: 12 }, (_, index) => `Colonne${index}`)
+    await paste(
+      page,
+      [
+        "# Livrables",
+        "",
+        `### 3. ${name}`,
+        "",
+        "| Objet | Rôle | Schéma | XML importable |",
+        "| --- | --- | --- | --- |",
+        `| \`${name}\` | Modèle du service | validé | **oui**, \`export/INTERFACE/${name}_v1.xml\` |`,
+        "",
+        `| ${columns.join(" | ")} |`,
+        `|${" --- |".repeat(columns.length)}`,
+        `| ${columns.join(" | ")} |`,
+      ].join("\n"),
+    )
+    await expect(page.getByRole("table")).toHaveCount(2)
+
+    const overflow = (selector: string) =>
+      page.locator(selector).evaluateAll((elements) => elements.map((element) => element.scrollWidth - element.clientWidth))
+    expect(await overflow("html, article, .toc")).toEqual([0, 0, 0])
+    const [paths, columnsTable] = await overflow(".table-scroll")
+    if (width > 390) expect(paths).toBe(0)
+    expect(columnsTable).toBeGreaterThan(0)
+    origin.expectNone()
+  })
+}
