@@ -253,11 +253,14 @@ button.brand:hover {
 }
 
 article {
+  /* Auto margins alone size the article to its content: a wide table would stretch it. */
+  width: calc(100% - 2.5rem);
   max-width: 70ch;
   margin: 3.5rem auto 5rem;
   padding: 0 1.25rem;
   font-size: 1.0625rem;
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 article h1,
@@ -292,6 +295,8 @@ article code {
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
   background: var(--muted);
+  /* Long paths and names break instead of widening a table column past the article. */
+  overflow-wrap: anywhere;
 }
 
 article pre code {
