@@ -44,6 +44,10 @@
     display: none;
   }
 
+  .table-scroll {
+    overflow: visible;
+  }
+
   article pre,
   article table,
   article blockquote,

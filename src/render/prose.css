@@ -90,9 +90,13 @@ article blockquote[data-kind="caution"] {
   opacity: 0.7;
 }
 
+.table-scroll {
+  margin: 0 0 1.25rem;
+  overflow-x: auto;
+}
+
 article table {
   width: 100%;
-  margin: 0 0 1.25rem;
   border: 1px solid var(--border);
   border-collapse: separate;
   border-spacing: 0;
